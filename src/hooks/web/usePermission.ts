@@ -72,6 +72,9 @@ export function usePermission() {
     }
 
     if (PermissionModeEnum.BACK === permMode) {
+      if (!permissionStore.getIsPermCodeLoaded) {
+        return def;
+      }
       const allCodeList = permissionStore.getPermCodeList as string[];
       if (!isArray(value)) {
         return allCodeList.includes(value);
