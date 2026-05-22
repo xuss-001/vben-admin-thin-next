@@ -21,6 +21,7 @@ interface UserState {
   userInfo: Nullable<UserInfo>;
   token?: string;
   roleList: RoleEnum[];
+  isRoleListLoaded: boolean;
   sessionTimeout?: boolean;
   lastUpdateTime: number;
 }
@@ -34,6 +35,7 @@ export const useUserStore = defineStore({
     token: undefined,
     // roleList
     roleList: [],
+    isRoleListLoaded: false,
     // Whether the login expired
     sessionTimeout: false,
     // Last fetch time
@@ -47,7 +49,18 @@ export const useUserStore = defineStore({
       return this.token || getAuthCache<string>(TOKEN_KEY);
     },
     getRoleList(): RoleEnum[] {
-      return this.roleList.length > 0 ? this.roleList : getAuthCache<RoleEnum[]>(ROLES_KEY);
+      if (this.roleList.length > 0) {
+        return this.roleList;
+      }
+      const cachedRoles = getAuthCache<RoleEnum[]>(ROLES_KEY);
+      if (cachedRoles && cachedRoles.length > 0) {
+        this.isRoleListLoaded = true;
+        return cachedRoles;
+      }
+      return this.roleList;
+    },
+    getIsRoleListLoaded(): boolean {
+      return this.isRoleListLoaded;
     },
     getSessionTimeout(): boolean {
       return !!this.sessionTimeout;
@@ -63,6 +76,7 @@ export const useUserStore = defineStore({
     },
     setRoleList(roleList: RoleEnum[]) {
       this.roleList = roleList;
+      this.isRoleListLoaded = true;
       setAuthCache(ROLES_KEY, roleList);
     },
     setUserInfo(info: UserInfo | null) {
@@ -76,7 +90,7 @@ export const useUserStore = defineStore({
     resetState() {
       this.setUserInfo(null);
       this.setToken(undefined);
-      this.roleList = [];
+      this.setRoleList([]);
       this.isRoleListLoaded = false;
       this.setSessionTimeout(false);
     },

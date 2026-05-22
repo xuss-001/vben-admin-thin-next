@@ -27,6 +27,8 @@ import { PageEnum } from '/@/enums/pageEnum';
 interface PermissionState {
   // Permission code list
   permCodeList: string[] | number[];
+  // Whether the permission code has been loaded
+  isPermCodeLoaded: boolean;
   // Whether the route has been dynamically added
   isDynamicAddedRoute: boolean;
   // To trigger a menu update
@@ -39,6 +41,8 @@ export const usePermissionStore = defineStore({
   id: 'app-permission',
   state: (): PermissionState => ({
     permCodeList: [],
+    // Whether the permission code has been loaded
+    isPermCodeLoaded: false,
     // Whether the route has been dynamically added
     isDynamicAddedRoute: false,
     // To trigger a menu update
@@ -51,6 +55,9 @@ export const usePermissionStore = defineStore({
   getters: {
     getPermCodeList(): string[] | number[] {
       return this.permCodeList;
+    },
+    getIsPermCodeLoaded(): boolean {
+      return this.isPermCodeLoaded;
     },
     getBackMenuList(): Menu[] {
       return this.backMenuList;
@@ -68,6 +75,7 @@ export const usePermissionStore = defineStore({
   actions: {
     setPermCodeList(codeList: string[]) {
       this.permCodeList = codeList;
+      this.isPermCodeLoaded = true;
     },
 
     setBackMenuList(list: Menu[]) {
@@ -88,9 +96,9 @@ export const usePermissionStore = defineStore({
     },
     resetState(): void {
       this.isDynamicAddedRoute = false;
+      this.setPermCodeList([]);
       this.isPermCodeLoaded = false;
-      this.permCodeList = [];
-      this.backMenuList = [];
+      this.setBackMenuList([]);
       this.lastBuildMenuTime = 0;
     },
     async changePermissionCode() {
