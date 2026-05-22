@@ -23,7 +23,7 @@ export interface MultipleTabState {
 
 function handleGotoPage(router: Router) {
   const go = useGo(router);
-  go(unref(router.currentRoute).path, true);
+  go(unref(router.currentRoute).fullPath, true);
 }
 
 const getToTarget = (tabItem: RouteLocationNormalized) => {
@@ -103,7 +103,7 @@ export const useMultipleTabStore = defineStore({
     goToPage(router: Router) {
       const go = useGo(router);
       const len = this.tabList.length;
-      const { path } = unref(router.currentRoute);
+      const { fullPath } = unref(router.currentRoute);
 
       let toPath: PageEnum | string = PageEnum.BASE_HOME;
 
@@ -115,7 +115,7 @@ export const useMultipleTabStore = defineStore({
         }
       }
       // Jump to the current page and report an error
-      path !== toPath && go(toPath as PageEnum, true);
+      fullPath !== toPath && go(toPath as PageEnum, true);
     },
 
     async addTab(route: RouteLocationNormalized) {
@@ -183,8 +183,8 @@ export const useMultipleTabStore = defineStore({
 
       const { currentRoute, replace } = router;
 
-      const { path } = unref(currentRoute);
-      if (path !== tab.path) {
+      const { fullPath } = unref(currentRoute);
+      if (fullPath !== tab.fullPath) {
         // Closed is not the activation tab
         close(tab);
         return;
@@ -193,7 +193,7 @@ export const useMultipleTabStore = defineStore({
       // Closed is activated atb
       let toTarget: RouteLocationRaw = {};
 
-      const index = this.tabList.findIndex((item) => item.path === path);
+      const index = this.tabList.findIndex((item) => item.fullPath === fullPath);
 
       // If the current is the leftmost tab
       if (index === 0) {
@@ -236,7 +236,7 @@ export const useMultipleTabStore = defineStore({
             pageIndex = -1;
           }
           if (pageIndex >= 0) {
-            const page = this.tabList[index - 1];
+            const page = this.tabList[pageIndex];
             const toTarget = getToTarget(page);
             await replace(toTarget);
           }
@@ -254,7 +254,7 @@ export const useMultipleTabStore = defineStore({
 
     // Close the tab on the right and jump
     async closeLeftTabs(route: RouteLocationNormalized, router: Router) {
-      const index = this.tabList.findIndex((item) => item.path === route.path);
+      const index = this.tabList.findIndex((item) => item.fullPath === route.fullPath);
 
       if (index > 0) {
         const leftTabs = this.tabList.slice(0, index);
@@ -307,7 +307,7 @@ export const useMultipleTabStore = defineStore({
 
       for (const path of closePathList) {
         if (path !== route.fullPath) {
-          const closeItem = this.tabList.find((item) => item.path === path);
+          const closeItem = this.tabList.find((item) => item.fullPath === path);
           if (!closeItem) {
             continue;
           }
