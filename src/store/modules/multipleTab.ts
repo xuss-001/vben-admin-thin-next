@@ -99,6 +99,7 @@ export const useMultipleTabStore = defineStore({
     resetState(): void {
       this.tabList = [];
       this.clearCacheTabs();
+      Persistent.removeLocal(MULTIPLE_TABS_KEY, true);
     },
     goToPage(router: Router) {
       const go = useGo(router);

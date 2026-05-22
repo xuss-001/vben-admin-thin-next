@@ -74,10 +74,11 @@ export const useUserStore = defineStore({
       this.sessionTimeout = flag;
     },
     resetState() {
-      this.userInfo = null;
-      this.token = '';
+      this.setUserInfo(null);
+      this.setToken(undefined);
       this.roleList = [];
-      this.sessionTimeout = false;
+      this.isRoleListLoaded = false;
+      this.setSessionTimeout(false);
     },
     /**
      * @description: login

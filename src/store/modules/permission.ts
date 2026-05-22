@@ -88,6 +88,7 @@ export const usePermissionStore = defineStore({
     },
     resetState(): void {
       this.isDynamicAddedRoute = false;
+      this.isPermCodeLoaded = false;
       this.permCodeList = [];
       this.backMenuList = [];
       this.lastBuildMenuTime = 0;

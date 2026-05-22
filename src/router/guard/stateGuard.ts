@@ -7,14 +7,14 @@ import { PageEnum } from '/@/enums/pageEnum';
 import { removeTabChangeListener } from '/@/logics/mitt/routeChange';
 
 export function createStateGuard(router: Router) {
-  router.afterEach((to) => {
+  router.afterEach(async (to) => {
     // Just enter the login page and clear the authentication information
     if (to.path === PageEnum.BASE_LOGIN) {
       const tabStore = useMultipleTabStore();
       const userStore = useUserStore();
       const appStore = useAppStore();
       const permissionStore = usePermissionStore();
-      appStore.resetAllState();
+      await appStore.resetAllState();
       permissionStore.resetState();
       tabStore.resetState();
       userStore.resetState();
