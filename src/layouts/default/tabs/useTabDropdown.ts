@@ -32,11 +32,11 @@ export function useTabDropdown(tabContentProps: TabContentProps, getIsTabs: Comp
       return;
     }
     const { meta } = unref(getTargetTab);
-    const { path } = unref(currentRoute);
+    const { fullPath } = unref(currentRoute);
 
     const curItem = state.current;
 
-    const isCurItem = curItem ? curItem.path === path : false;
+    const isCurItem = curItem ? curItem.fullPath === fullPath : false;
 
     // Refresh button
     const index = state.currentIndex;
@@ -100,7 +100,7 @@ export function useTabDropdown(tabContentProps: TabContentProps, getIsTabs: Comp
         return;
       }
       e?.preventDefault();
-      const index = tabStore.getTabList.findIndex((tab) => tab.path === tabItem.path);
+      const index = tabStore.getTabList.findIndex((tab) => tab.fullPath === tabItem.fullPath);
       state.current = tabItem;
       state.currentIndex = index;
     };

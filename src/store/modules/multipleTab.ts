@@ -134,7 +134,7 @@ export const useMultipleTabStore = defineStore({
       // Existing pages, do not add tabs repeatedly
       const tabHasExits = this.tabList.some((tab, index) => {
         updateIndex = index;
-        return (tab.fullPath || tab.path) === (fullPath || path);
+        return tab.fullPath === fullPath;
       });
 
       // If the tab already exists, perform the update operation
@@ -217,7 +217,7 @@ export const useMultipleTabStore = defineStore({
 
     // Close according to key
     async closeTabByKey(key: string, router: Router) {
-      const index = this.tabList.findIndex((item) => (item.fullPath || item.path) === key);
+      const index = this.tabList.findIndex((item) => item.fullPath === key);
       if (index !== -1) {
         await this.closeTab(this.tabList[index], router);
         const { currentRoute, replace } = router;
