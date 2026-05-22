@@ -65,6 +65,9 @@ export function usePermission() {
     const permMode = projectSetting.permissionMode;
 
     if ([PermissionModeEnum.ROUTE_MAPPING, PermissionModeEnum.ROLE].includes(permMode)) {
+      if (!userStore.getIsRoleListLoaded) {
+        return def;
+      }
       if (!isArray(value)) {
         return userStore.getRoleList?.includes(value as RoleEnum);
       }

@@ -8,10 +8,12 @@ import { watchEffect, type WatchStopHandle } from 'vue';
 
 import { usePermission } from '/@/hooks/web/usePermission';
 
-type AuthEl = HTMLElement & {
+interface AuthEl extends HTMLElement {
   __authStopHandle?: WatchStopHandle;
-  __authOriginalDisplay?: string;
-};
+  __authParentNode?: ParentNode | null;
+  __authNextSibling?: ChildNode | null;
+  __authDetached?: boolean;
+}
 
 const authDirective: Directive = {
   mounted(el: AuthEl, binding: DirectiveBinding<any>) {
@@ -20,14 +22,20 @@ const authDirective: Directive = {
 
     if (!value) return;
 
-    el.__authOriginalDisplay = el.style.display;
-
     el.__authStopHandle = watchEffect(() => {
       const hasAuth = hasPermission(value);
       if (!hasAuth) {
-        el.style.display = 'none';
+        if (el.parentNode && !el.__authDetached) {
+          el.__authParentNode = el.parentNode;
+          el.__authNextSibling = el.nextSibling;
+          el.__authParentNode.removeChild(el);
+          el.__authDetached = true;
+        }
       } else {
-        el.style.display = el.__authOriginalDisplay || '';
+        if (el.__authDetached && el.__authParentNode) {
+          el.__authParentNode.insertBefore(el, el.__authNextSibling || null);
+          el.__authDetached = false;
+        }
       }
     });
   },
@@ -39,15 +47,26 @@ const authDirective: Directive = {
     const value = binding.value;
 
     if (!value) {
-      el.style.display = el.__authOriginalDisplay || '';
+      if (el.__authDetached && el.__authParentNode) {
+        el.__authParentNode.insertBefore(el, el.__authNextSibling || null);
+        el.__authDetached = false;
+      }
       return;
     }
 
     const hasAuth = hasPermission(value);
     if (!hasAuth) {
-      el.style.display = 'none';
+      if (el.parentNode && !el.__authDetached) {
+        el.__authParentNode = el.parentNode;
+        el.__authNextSibling = el.nextSibling;
+        el.__authParentNode.removeChild(el);
+        el.__authDetached = true;
+      }
     } else {
-      el.style.display = el.__authOriginalDisplay || '';
+      if (el.__authDetached && el.__authParentNode) {
+        el.__authParentNode.insertBefore(el, el.__authNextSibling || null);
+        el.__authDetached = false;
+      }
     }
   },
 
@@ -56,6 +75,9 @@ const authDirective: Directive = {
       el.__authStopHandle();
       delete el.__authStopHandle;
     }
+    delete el.__authParentNode;
+    delete el.__authNextSibling;
+    delete el.__authDetached;
   },
 };
 

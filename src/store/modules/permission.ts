@@ -111,8 +111,21 @@ export const usePermissionStore = defineStore({
       const appStore = useAppStoreWithOut();
 
       let routes: AppRouteRecordRaw[] = [];
-      const roleList = toRaw(userStore.getRoleList) || [];
       const { permissionMode = projectSetting.permissionMode } = appStore.getProjectConfig;
+
+      if ([PermissionModeEnum.ROLE, PermissionModeEnum.ROUTE_MAPPING].includes(permissionMode)) {
+        if (!userStore.getIsRoleListLoaded && userStore.getToken) {
+          await userStore.getUserInfoAction();
+        }
+      }
+
+      if (PermissionModeEnum.BACK === permissionMode) {
+        if (!this.getIsPermCodeLoaded && userStore.getToken) {
+          await this.changePermissionCode();
+        }
+      }
+
+      const roleList = toRaw(userStore.getRoleList) || [];
 
       const routeFilter = (route: AppRouteRecordRaw) => {
         const { meta } = route;
@@ -189,11 +202,8 @@ export const usePermissionStore = defineStore({
             duration: 1,
           });
 
-          // !Simulate to obtain permission codes from the background,
-          // this function may only need to be executed once, and the actual project can be put at the right time by itself
           let routeList: AppRouteRecordRaw[] = [];
           try {
-            await this.changePermissionCode();
             routeList = (await getMenuList()) as AppRouteRecordRaw[];
           } catch (error) {
             console.error(error);
